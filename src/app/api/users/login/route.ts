@@ -16,14 +16,20 @@ export async function POST(request:NextRequest)
 
         if(!user)
         {
-            return NextResponse.json("User does not exist")
+            return NextResponse.json({error: "User does not exist"}, {status: 400})
+        }
+
+        // Check if user is verified
+        if(!user.isVerified)
+        {
+            return NextResponse.json({error: "Please verify your email before logging in"}, {status: 403})
         }
 
          const validPassword=await bcryptjs.compare(password,user.password)
 
         if(!validPassword)
             {
-                            return NextResponse.json("Check your credentials")
+                return NextResponse.json({error: "Invalid credentials"}, {status: 400})
             }       
             
         const tokenData={
